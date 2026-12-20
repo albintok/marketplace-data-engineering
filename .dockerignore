@@ -1,0 +1,17 @@
+marketplaceenv/
+.venv/
+.git/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+data/raw/
+data/processed/
+data/synthetic/
+logs/
+tests/
+ingestion/
+processing/
+database/
+docs/

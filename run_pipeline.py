@@ -1,10 +1,27 @@
 
 import subprocess
 import sys
+import logging
 from pathlib import Path
 from datetime import datetime
 
 PROJECT_ROOT = Path(__file__).resolve().parent
+LOG_DIR = PROJECT_ROOT / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+
+LOG_FILE = LOG_DIR / "pipeline.log"
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s",
+    handlers=[
+        logging.FileHandler(LOG_FILE),
+        logging.StreamHandler(sys.stdout)
+    ],
+    force=True
+)
+
+logger = logging.getLogger("marketplace_pipeline")
 
 PIPELINE_STAGES = [
     ("Clean events", "processing/clean_events_spark.py"),
@@ -12,19 +29,22 @@ PIPELINE_STAGES = [
     ("Join events and categories", "processing/join_events_categories.py"),
     ("Create analytical aggregations", "processing/create_aggregations.py"),
     ("Load analytics into PostgreSQL", "database/load_analytics.py"),
+    ("Data quality tests", "tests/test_data_quality.py"),
 ]
+
 
 def run_pipeline():
     start_time = datetime.now()
 
-    print("=" * 60)
-    print("MARKETPLACE DATA ENGINEERING PIPELINE")
-    print("Started:", start_time.strftime("%Y-%m-%d %H:%M:%S"))
-    print("=" * 60)
+    logger.info("=" * 60)
+    logger.info("MARKETPLACE DATA ENGINEERING PIPELINE STARTED")
+    logger.info("Start time: %s", start_time)
+    logger.info("=" * 60)
 
     for stage_name, script_path in PIPELINE_STAGES:
-        print(f"\nStarting: {stage_name}")
-        print("-" * 60)
+        stage_start = datetime.now()
+
+        logger.info("Starting stage: %s", stage_name)
 
         script = PROJECT_ROOT / script_path
 
@@ -37,21 +57,27 @@ def run_pipeline():
             check=True
         )
 
-        print(f"Completed: {stage_name}")
+        stage_duration = datetime.now() - stage_start
+
+        logger.info(
+            "Completed stage: %s | Duration: %s",
+            stage_name,
+            stage_duration
+        )
 
     end_time = datetime.now()
-    duration = end_time - start_time
+    total_duration = end_time - start_time
 
-    print("\n" + "=" * 60)
-    print("PIPELINE COMPLETED SUCCESSFULLY")
-    print("Finished:", end_time.strftime("%Y-%m-%d %H:%M:%S"))
-    print("Duration:", duration)
-    print("=" * 60)
+    logger.info("=" * 60)
+    logger.info("PIPELINE COMPLETED SUCCESSFULLY")
+    logger.info("End time: %s", end_time)
+    logger.info("Total duration: %s", total_duration)
+    logger.info("=" * 60)
 
 
 if __name__ == "__main__":
     try:
         run_pipeline()
-    except Exception as error:
-        print("\nPIPELINE FAILED:", error)
+    except Exception:
+        logger.exception("PIPELINE FAILED")
         sys.exit(1)

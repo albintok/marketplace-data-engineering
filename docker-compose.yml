@@ -18,6 +18,22 @@ services:
       timeout: 5s
       retries: 5
 
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: marketplace_dashboard
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_HOST: postgres
+      DB_PORT: 5432
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   postgres_data:
 

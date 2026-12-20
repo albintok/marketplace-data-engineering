@@ -31,10 +31,13 @@ if not password:
     st.error("Database password not configured.")
     st.stop()
 
+db_host = os.getenv("DB_HOST", "localhost")
+db_port = os.getenv("DB_PORT", "5432")
+
 connection_url = (
     "postgresql+psycopg2://marketplace_user:"
     f"{quote_plus(password)}"
-    "@localhost:5432/marketplace_db"
+    f"@{db_host}:{db_port}/marketplace_db"
 )
 
 @st.cache_resource
@@ -130,7 +133,7 @@ top_products = products.nlargest(10, "views")
 
 st.dataframe(
     top_products,
-    use_container_width=True,
+    width="stretch",
     hide_index=True
 )
 
