@@ -1,0 +1,26 @@
+# Python environments
+marketplaceenv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Dataset files
+data/raw/*
+data/processed/*
+data/synthetic/*
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+
+# Logs
+*.log
